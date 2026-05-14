@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NéoCare — Soins Néonatals</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        medical: { blue: '#2563eb', green: '#16a34a', red: '#dc2626', orange: '#ea580c' }
+      }
+    }
+  }
+}
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+* { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-tap-highlight-color: transparent; }
+body { overscroll-behavior: none; }
+.screen { display: none; }
+.screen.active { display: block; }
+.btn-press { transition: all 0.15s; }
+.btn-press:active { transform: scale(0.96); }
+@keyframes pulse-ring { 0% { transform: scale(0.95); opacity: 0.7; } 50% { transform: scale(1.05); opacity: 0.3; } 100% { transform: scale(0.95); opacity: 0.7; } }
+.animate-pulse-ring { animation: pulse-ring 1.5s ease-in-out infinite; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.fade-in { animation: fade-in 0.3s ease-out; }
+.night body { background: #0f172a !important; }
+.night .card { background: #1e293b !important; border-color: #334155 !important; color: #e2e8f0 !important; }
+.night .card-light { background: #0f172a !important; border-color: #334155 !important; color: #e2e8f0 !important; }
+.night input, .night select { background: #0f172a !important; color: #e2e8f0 !important; border-color: #475569 !important; }
+.night .text-slate-900 { color: #e2e8f0 !important; }
+.night .text-slate-700 { color: #cbd5e1 !important; }
+.night .text-slate-600 { color: #94a3b8 !important; }
+.night .text-slate-500 { color: #64748b !important; }
+.night .bg-slate-50 { background: #0f172a !important; }
+.night .bg-slate-100 { background: #1e293b !important; }
+.night .bg-white { background: #1e293b !important; }
+.night .border-slate-200 { border-color: #334155 !important; }
+.night .border-slate-100 { border-color: #1e293b !important; }
+.night .bg-blue-50 { background: rgba(37,99,235,0.15) !important; }
+.night .bg-green-50 { background: rgba(22,163,74,0.15) !important; }
+.night .bg-red-50 { background: rgba(220,38,38,0.15) !important; }
+.night .bg-amber-50 { background: rgba(217,119,6,0.15) !important; }
+.night .bg-purple-50 { background: rgba(147,51,234,0.15) !important; }
+.night .bg-rose-50 { background: rgba(225,29,72,0.15) !important; }
+.night .bg-teal-50 { background: rgba(13,148,136,0.15) !important; }
+.night .bg-orange-50 { background: rgba(234,88,12,0.15) !important; }
+.night .bg-gray-50 { background: #0f172a !important; }
+.night .bg-gray-100 { background: #1e293b !important; }
+.night .shadow-sm { box-shadow: none !important; }
+.night .shadow-md { box-shadow: none !important; }
+.night .shadow-lg { box-shadow: none !important; }
+input[type=number] { -moz-appearance: textfield; }
+input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+<div class="max-w-lg mx-auto relative pb-24">
+
+<!-- ===== HEADER ===== -->
+<header id="mainHeader" class="sticky top-0 z-50 px-4 py-3 flex items-center justify-between bg-white/90 backdrop-blur-md border-b border-slate-100 shadow-sm">
+  <button onclick="goHome()" id="backBtn" class="flex items-center gap-1.5 text-blue-600 font-semibold hidden">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+    Retour
+  </button>
+  <div id="headerTitle" class="text-lg font-bold text-slate-900"></div>
+  <button onclick="toggleNight()" class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-600 btn-press">
+    <svg id="nightIcon" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+  </button>
+</header>
+
+<!-- ===== ÉCRAN ACCUEIL ===== -->
+<div class="screen active" id="screen-home">
+  <div class="px-5 pt-6">
+    <!-- Logo -->
+    <div class="flex items-center gap-3 mb-8">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 flex items-center justify-center shadow-lg shadow-blue-500/30">
+        <span class="text-3xl">👶</span>
+      </div>
+      <div>
+        <h1 class="text-2xl font-black text-slate-900 tracking-tight">NéoCare</h1>
+        <p class="text-sm text-slate-500 font-medium">Soins Néonatals</p>
+      </div>
+    </div>
+
+    <!-- Horloge -->
+    <div class="card bg-white rounded-2xl p-5 border border-slate-200 shadow-sm mb-8">
+      <div class="flex items-center justify-between">
+        <div>
+          <p class="text-sm font-medium text-slate-500" id="dateText">--</p>
+          <p class="text-4xl font-black text-slate-900 mt-1 tracking-tight" id="clockText">--:--</p>
+        </div>
+        <div class="w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center">
+          <span class="text-3xl">🏥</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Boutons principaux -->
+    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">Actions rapides</p>
+
+    <div class="space-y-3 mb-8">
+      <button onclick="showScreen('hygiene')" class="btn-press w-full flex items-center gap-4 p-5 rounded-2xl bg-blue-50 border-2 border-blue-200 shadow-sm">
+        <div class="w-14 h-14 rounded-2xl bg-blue-100 flex items-center justify-center text-3xl">🧼</div>
+        <div class="text-left flex-1">
+          <p class="text-lg font-bold text-blue-800">Hygiène des mains</p>
+          <p class="text-sm text-blue-600/70 font-medium">Timer 30s obligatoire</p>
+        </div>
+        <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+      </button>
+
+      <button onclick="showScreen('prevention')" class="btn-press w-full flex items-center gap-4 p-5 rounded-2xl bg-green-50 border-2 border-green-200 shadow-sm">
+        <div class="w-14 h-14 rounded-2xl bg-green-100 flex items-center justify-center text-3xl">📋</div>
+        <div class="text-left flex-1">
+          <p class="text-lg font-bold text-green-800">Checklist prévention</p>
+          <p class="text-sm text-green-600/70 font-medium">Prévention du sepsis</p>
+        </div>
+        <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+      </button>
+
+      <button onclick="showScreen('vitals')" class="btn-press w-full flex items-center gap-4 p-5 rounded-2xl bg-rose-50 border-2 border-rose-200 shadow-sm">
+        <div class="w-14 h-14 rounded-2xl bg-rose-100 flex items-center justify-center text-3xl">❤️</div>
+        <div class="text-left flex-1">
+          <p class="text-lg font-bold text-rose-800">Signes vitaux</p>
+          <p class="text-sm text-rose-600/70 font-medium">Saisie rapide</p>
+        </div>
+        <svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+      </button>
+
+      <button onclick="showScreen('emergency')" class="btn-press w-full flex items-center gap-4 p-5 rounded-2xl bg-red-50 border-2 border-red-200 shadow-sm">
+        <div class="w-14 h-14 rounded-2xl bg-red-100 flex items-center justify-center text-3xl">🚨</div>
+        <div class="text-left flex-1">
+          <p class="text-lg font-bold text-red-800">Mode urgence</p>
+          <p class="text-sm text-red-600/70 font-medium">Protocole sepsis</p>
+        </div>
+        <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+    <!-- Boutons secondaires -->
+    <p class="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">Outils complémentaires</p>
+
+    <div class="grid grid-cols-2 gap-3 mb-4">
+      <button onclick="showScreen('newborn')" class="btn-press flex flex-col items-center gap-2 p-6 rounded-2xl bg-purple-50 border-2 border-purple-200 shadow-sm">
+        <span class="text-4xl">👶</span>
+        <span class="text-base font-bold text-purple-800">Nouveau-né</span>
+        <span class="text-xs text-purple-600/60 font-medium">Surveillance</span>
+      </button>
+      <button onclick="showScreen('quiz')" class="btn-press flex flex-col items-center gap-2 p-6 rounded-2xl bg-amber-50 border-2 border-amber-200 shadow-sm">
+        <span class="text-4xl">🧠</span>
+        <span class="text-base font-bold text-amber-800">Quiz</span>
+        <span class="text-xs text-amber-600/60 font-medium">Formation</span>
+      </button>
+    </div>
+
+    <button onclick="showScreen('sheets')" class="btn-press w-full flex items-center gap-4 p-5 rounded-2xl bg-teal-50 border-2 border-teal-200 shadow-sm mb-8">
+      <div class="w-14 h-14 rounded-2xl bg-teal-100 flex items-center justify-center text-3xl">📚</div>
+      <div class="text-left flex-1">
+        <p class="text-lg font-bold text-teal-800">Fiches pratiques</p>
+        <p class="text-sm text-teal-600/70 font-medium">Protocoles & guides</p>
+      </div>
+      <svg class="w-5 h-5 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+    </button>
+
+    <p class="text-center text-xs text-slate-400 mb-8">NéoCare v1.0 — 100% hors ligne</p>
+  </div>
+</div>
+
+<!-- ===== ÉCRAN HYGIÈNE ===== -->
+<div class="screen" id="screen-hygiene">
+  <div class="px-5 pt-4">
+    <!-- Onglets -->
+    <div class="flex rounded-2xl p-1.5 mb-6 bg-slate-100">
+      <button onclick="hygieneTab('timer')" id="htab-timer" class="flex-1 py-3 rounded-xl text-sm font-bold btn-press bg-blue-600 text-white shadow-md">🧼 Timer</button>
+      <button onclick="hygieneTab('care')" id="htab-care" class="flex-1 py-3 rounded-xl text-sm font-bold btn-press text-slate-500">🩺 Soins</button>
+      <button onclick="hygieneTab('bottles')" id="htab-bottles" class="flex-1 py-3 rounded-xl text-sm font-bold btn-press text-slate-500">🍼 Biberons</button>
+    </div>
+
+    <!-- Timer -->
+    <div id="hpanel-timer" class="card bg-white rounded-3xl p-6 border border-slate-200 shadow-sm fade-in">
+      <div class="text-center mb-8">
+        <span class="text-5xl mb-3 block">🧼</span>
+        <h2 class="text-2xl font-black text-slate-900">Hygiène des Mains</h2>
+        <p class="text-sm text-slate-500 mt-1">Timer 30 secondes — OMS</p>
+      </div>
+
+      <div class="flex justify-center mb-8">
+        <div class="relative w-52 h-52 flex items-center justify-center">
+          <div id="timerPulse" class="absolute inset-0 rounded-full bg-blue-400/20 hidden"></div>
+          <div id="timerCircle" class="w-44 h-44 rounded-full flex flex-col items-center justify-center border-4 border-slate-200 bg-slate-50 transition-all">
+            <span class="text-6xl font-black text-slate-900" id="timerNum">30</span>
+            <span class="text-sm font-semibold text-slate-500">secondes</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="timerStepLabel" class="text-center mb-6 px-6 py-3 rounded-2xl bg-blue-50 text-blue-700 font-bold text-lg hidden">
+        <span id="timerStepEmoji" class="text-2xl mr-2"></span>
+        <span id="timerStepText"></span>
+      </div>
+
+      <div class="grid grid-cols-6 gap-2 mb-8">
+        <div class="step-dot flex flex-col items-center p-2 rounded-xl text-center bg-slate-50 text-slate-400" data-step="0">
+          <span class="text-xl mb-0.5">🤲</span><span class="text-[10px] font-medium">Paumes</span>
+        </div>
+        <div class="step-dot flex flex-col items-center p-2 rounded-xl text-center bg-slate-50 text-slate-400" data-step="1">
+          <span class="text-xl mb-0.5">🔄</span><span class="text-[10px] font-medium">Dos</span>
+        </div>
+        <div class="step-dot flex flex-col items-center p-2 rounded-xl text-center bg-slate-50 text-slate-400" data-step="2">
+          <span class="text-xl mb-0.5">🤏</span><span class="text-[10px] font-medium">Espaces</span>
+        </div>
+        <div class="step-dot flex flex-col items-center p-2 rounded-xl text-center bg-slate-50 text-slate-400" data-step="3">
+          <span class="text-xl mb-0.5">👍</span><span class="text-[10px] font-medium">Pouces</span>
+        </div>
+        <div class="step-dot flex flex-col items-center p-2 rounded-xl text-center bg-slate-50 text-slate-400" data-step="4">
+          <span class="text-xl mb-0.5">💅</span><span class="text-[10px] font-medium">Ongles</span>
+        </div>
+        <div class="step-dot flex flex-col items-center p-2 rounded-xl text-center bg-slate-50 text-slate-400" data-step="5">
+          <span class="text-xl mb-0.5">💪</span><span class="text-[10px] font-medium">Poignets</span>
+        </div>
+      </div>
+
+      <button onclick="startTimer()" id="timerBtn" class="btn-press w-full py-5 rounded-2xl text-xl font-black bg-blue-600 text-white shadow-lg shadow-blue-600/30">
+        ▶️ START — 30 secondes
+      </button>
+    </div>
+
+    <!-- Soins -->
+    <div id="hpanel-care" class="card bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hidden fade-in">
+      <div class="text-center mb-6">
+        <span class="text-5xl mb-3 block">🩺</span>
+        <h2 class="text-2xl font-black text-slate-900">Hygiène des Soins</h2>
+        <p class="text-sm text-slate-500 mt-1">Vérifiez chaque élément</p>
+      </div>
+      <div class="space-y-3 mb-6" id="careList">
+        <div class="check-item flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press" onclick="toggleCheck(this)">
+          <div class="check-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 font-bold text-sm">1</div>
+          <span class="font-semibold text-slate-700">Lavage des mains effectué</span>
+        </div>
+        <div class="check-item flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press" onclick="toggleCheck(this)">
+          <div class="check-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 font-bold text-sm">2</div>
+          <span class="font-semibold text-slate-700">Gants stériles enfilés</span>
+        </div>
+        <div class="check-item flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press" onclick="toggleCheck(this)">
+          <div class="check-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 font-bold text-sm">3</div>
+          <span class="font-semibold text-slate-700">Matériel propre vérifié</span>
+        </div>
+        <div class="check-item flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press" onclick="toggleCheck(this)">
+          <div class="check-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 font-bold text-sm">4</div>
+          <span class="font-semibold text-slate-700">Masque si nécessaire</span>
+        </div>
+      </div>
+      <div class="bg-slate-50 rounded-2xl p-5 mb-6">
+        <h4 class="font-bold text-slate-900 mb-3">🧹 Désinfection du matériel</h4>
+        <div class="space-y-2">
+          <div class="check-item flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 btn-press" onclick="toggleCheck(this)">
+            <div class="check-box w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 text-xs">•</div>
+            <span class="font-medium text-slate-700">Incubateur</span>
+          </div>
+          <div class="check-item flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 btn-press" onclick="toggleCheck(this)">
+            <div class="check-box w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 text-xs">•</div>
+            <span class="font-medium text-slate-700">Stéthoscope</span>
+          </div>
+          <div class="check-item flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 btn-press" onclick="toggleCheck(this)">
+            <div class="check-box w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 text-xs">•</div>
+            <span class="font-medium text-slate-700">Surface de travail</span>
+          </div>
+        </div>
+      </div>
+      <button onclick="alert('✅ Matériel désinfecté — enregistré !')" class="btn-press w-full py-5 rounded-2xl text-lg font-black bg-green-600 text-white shadow-lg shadow-green-600/30">
+        ✅ VALIDER — Désinfecté
+      </button>
+    </div>
+
+    <!-- Biberons -->
+    <div id="hpanel-bottles" class="card bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hidden fade-in">
+      <div class="text-center mb-6">
+        <span class="text-5xl mb-3 block">🍼</span>
+        <h2 class="text-2xl font-black text-slate-900">Hygiène des Biberons</h2>
+        <p class="text-sm text-slate-500 mt-1">Étapes guidées</p>
+      </div>
+      <div class="space-y-3 mb-6">
+        <div class="check-item flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press" onclick="toggleCheck(this)">
+          <div class="check-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 font-bold text-sm">1</div>
+          <span class="font-semibold text-slate-700">Préparation stérile effectuée</span>
+        </div>
+        <div class="check-item flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press" onclick="toggleCheck(this)">
+          <div class="check-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 font-bold text-sm">2</div>
+          <span class="font-semibold text-slate-700">Zone propre respectée</span>
+        </div>
+        <div class="check-item flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press" onclick="toggleCheck(this)">
+          <div class="check-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 font-bold text-sm">3</div>
+          <span class="font-semibold text-slate-700">Biberon stérilisé</span>
+        </div>
+        <div class="check-item flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press" onclick="toggleCheck(this)">
+          <div class="check-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 font-bold text-sm">4</div>
+          <span class="font-semibold text-slate-700">Température vérifiée (37°C)</span>
+        </div>
+      </div>
+      <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+        <p class="text-sm font-semibold text-amber-800">⚠️ Toujours respecter la zone propre et vérifier la stérilité avant chaque utilisation.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ÉCRAN PRÉVENTION ===== -->
+<div class="screen" id="screen-prevention">
+  <div class="px-5 pt-4">
+    <div class="card bg-white rounded-3xl p-6 border border-slate-200 shadow-sm fade-in">
+      <div class="text-center mb-6">
+        <span class="text-5xl mb-3 block">📋</span>
+        <h2 class="text-2xl font-black text-slate-900">Checklist Prévention</h2>
+        <p class="text-sm text-slate-500 mt-1">Prévention du sepsis néonatal</p>
+      </div>
+
+      <div class="bg-slate-100 rounded-2xl p-4 mb-6">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-sm font-bold text-slate-600">Progression</span>
+          <span class="text-sm font-black text-blue-600" id="prevCount">0/8</span>
+        </div>
+        <div class="w-full h-4 rounded-full bg-slate-200">
+          <div class="h-4 rounded-full bg-blue-500 transition-all duration-500" id="prevBar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="space-y-3 mb-6" id="prevList">
+        <div class="check-item flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press" onclick="toggleCheck(this);updatePrevention()">
+          <div class="check-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 text-xl">🧼</div>
+          <span class="font-semibold text-slate-700">Hygiène des mains effectuée</span>
+        </div>
+        <div class="check-item flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press" onclick="toggleCheck(this);updatePrevention()">
+          <div class="check-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 text-xl">🧤</div>
+          <span class="font-semibold text-slate-700">Gants stériles enfilés</span>
+        </div>
+        <div class="check-item flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press" onclick="toggleCheck(this);updatePrevention()">
+          <div class="check-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 text-xl">📦</div>
+          <span class="font-semibold text-slate-700">Matériel stérile vérifié</span>
+        </div>
+        <div class="check-item flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press" onclick="toggleCheck(this);updatePrevention()">
+          <div class="check-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 text-xl">🧹</div>
+          <span class="font-semibold text-slate-700">Incubateur désinfecté</span>
+        </div>
+        <div class="check-item flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press" onclick="toggleCheck(this);updatePrevention()">
+          <div class="check-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 text-xl">🌡️</div>
+          <span class="font-semibold text-slate-700">Surveillance température activée</span>
+        </div>
+        <div class="check-item flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press" onclick="toggleCheck(this);updatePrevention()">
+          <div class="check-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 text-xl">💉</div>
+          <span class="font-semibold text-slate-700">Voie veineuse propre</span>
+        </div>
+        <div class="check-item flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press" onclick="toggleCheck(this);updatePrevention()">
+          <div class="check-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 text-xl">🔧</div>
+          <span class="font-semibold text-slate-700">Cathéter sécurisé</span>
+        </div>
+        <div class="check-item flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press" onclick="toggleCheck(this);updatePrevention()">
+          <div class="check-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 text-xl">✨</div>
+          <span class="font-semibold text-slate-700">Site d'insertion propre</span>
+        </div>
+      </div>
+
+      <button onclick="validatePrevention()" class="btn-press w-full py-5 rounded-2xl text-lg font-black bg-green-600 text-white shadow-lg shadow-green-600/30">
+        ✅ VALIDER LA CHECKLIST
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ÉCRAN SIGNES VITAUX ===== -->
+<div class="screen" id="screen-vitals">
+  <div class="px-5 pt-4">
+    <div class="card bg-white rounded-3xl p-6 border border-slate-200 shadow-sm mb-6 fade-in">
+      <div class="text-center mb-6">
+        <span class="text-5xl mb-3 block">❤️</span>
+        <h2 class="text-2xl font-black text-slate-900">Signes Vitaux</h2>
+        <p class="text-sm text-slate-500 mt-1">Saisie rapide des paramètres</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <div>
+          <label class="block text-sm font-bold mb-2 text-slate-600">🌡️ Temp. (°C)</label>
+          <input type="number" step="0.1" class="w-full p-4 rounded-2xl border-2 border-slate-200 text-xl font-black text-center bg-slate-50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" id="vit-temp" placeholder="36.5" oninput="vitalStatus()">
+          <p class="text-center text-xs font-bold mt-1.5 h-5" id="vit-temp-s"></p>
+        </div>
+        <div>
+          <label class="block text-sm font-bold mb-2 text-slate-600">💓 FC (bpm)</label>
+          <input type="number" class="w-full p-4 rounded-2xl border-2 border-slate-200 text-xl font-black text-center bg-slate-50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" id="vit-hr" placeholder="140" oninput="vitalStatus()">
+          <p class="text-center text-xs font-bold mt-1.5 h-5" id="vit-hr-s"></p>
+        </div>
+        <div>
+          <label class="block text-sm font-bold mb-2 text-slate-600">🫁 FR (/min)</label>
+          <input type="number" class="w-full p-4 rounded-2xl border-2 border-slate-200 text-xl font-black text-center bg-slate-50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" id="vit-rr" placeholder="40" oninput="vitalStatus()">
+          <p class="text-center text-xs font-bold mt-1.5 h-5" id="vit-rr-s"></p>
+        </div>
+        <div>
+          <label class="block text-sm font-bold mb-2 text-slate-600">🩸 SpO₂ (%)</label>
+          <input type="number" class="w-full p-4 rounded-2xl border-2 border-slate-200 text-xl font-black text-center bg-slate-50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" id="vit-spo2" placeholder="98" oninput="vitalStatus()">
+          <p class="text-center text-xs font-bold mt-1.5 h-5" id="vit-spo2-s"></p>
+        </div>
+      </div>
+
+      <button onclick="saveVitals()" class="btn-press w-full py-5 rounded-2xl text-xl font-black bg-blue-600 text-white shadow-lg shadow-blue-600/30">
+        💾 ENREGISTRER
+      </button>
+    </div>
+
+    <div id="vitalsHist" class="card bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hidden fade-in">
+      <h3 class="text-lg font-black text-slate-900 mb-4">📊 Historique</h3>
+      <div id="histList" class="space-y-3"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ÉCRAN NOUVEAU-NÉ ===== -->
+<div class="screen" id="screen-newborn">
+  <div class="px-5 pt-4">
+    <div class="card bg-white rounded-3xl p-6 border border-slate-200 shadow-sm mb-6 fade-in">
+      <div class="text-center mb-6">
+        <span class="text-5xl mb-3 block">👶</span>
+        <h2 class="text-2xl font-black text-slate-900">Surveillance Nouveau-Né</h2>
+        <p class="text-sm text-slate-500 mt-1">Évaluation rapide</p>
+      </div>
+
+      <div class="space-y-4 mb-6">
+        <div>
+          <label class="block text-sm font-bold mb-2 text-slate-600">🎨 Coloration</label>
+          <select class="w-full p-4 rounded-2xl border-2 border-slate-200 text-base font-semibold bg-slate-50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" id="nb-color">
+            <option value="">— Sélectionner —</option>
+            <option value="normal">✅ Rose — Normal</option>
+            <option value="pale">⚠️ Pâle</option>
+            <option value="cyanose">🚨 Cyanose</option>
+            <option value="ictere">🟡 Ictère</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-bold mb-2 text-slate-600">🍼 Alimentation</label>
+          <select class="w-full p-4 rounded-2xl border-2 border-slate-200 text-base font-semibold bg-slate-50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" id="nb-feed">
+            <option value="">— Sélectionner —</option>
+            <option value="normal">✅ Normal</option>
+            <option value="diff">⚠️ Difficulté</option>
+            <option value="refus">🚨 Refus</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-bold mb-2 text-slate-600">🧒 Comportement</label>
+          <select class="w-full p-4 rounded-2xl border-2 border-slate-200 text-base font-semibold bg-slate-50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" id="nb-behav">
+            <option value="">— Sélectionner —</option>
+            <option value="calme">✅ Calme et réactif</option>
+            <option value="agite">⚠️ Agité</option>
+            <option value="anormal">🚨 Anormal</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-bold mb-2 text-slate-600">😢 Pleurs</label>
+          <select class="w-full p-4 rounded-2xl border-2 border-slate-200 text-base font-semibold bg-slate-50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" id="nb-cry">
+            <option value="">— Sélectionner —</option>
+            <option value="present">✅ Présents</option>
+            <option value="faible">⚠️ Faibles</option>
+            <option value="absent">🚨 Absents</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-bold mb-2 text-slate-600">😴 Léthargie</label>
+          <select class="w-full p-4 rounded-2xl border-2 border-slate-200 text-base font-semibold bg-slate-50 text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" id="nb-leth">
+            <option value="">— Sélectionner —</option>
+            <option value="non">✅ Non</option>
+            <option value="oui">🚨 Oui</option>
+          </select>
+        </div>
+      </div>
+
+      <button onclick="evalNewborn()" class="btn-press w-full py-5 rounded-2xl text-xl font-black bg-purple-600 text-white shadow-lg shadow-purple-600/30">
+        🔍 ÉVALUER
+      </button>
+
+      <div id="nbAlerts" class="mt-6 space-y-3 hidden"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ÉCRAN URGENCE ===== -->
+<div class="screen" id="screen-emergency">
+  <div class="px-5 pt-4">
+    <div class="card bg-white rounded-3xl p-6 border border-slate-200 shadow-sm fade-in">
+      <div class="text-center mb-6">
+        <span class="text-5xl mb-3 block">🚨</span>
+        <h2 class="text-2xl font-black text-red-600">Mode Urgence</h2>
+        <p class="text-sm text-slate-500 mt-1">Protocole sepsis néonatal</p>
+      </div>
+
+      <h3 class="text-lg font-black text-red-600 mb-4">🚨 Signes à identifier</h3>
+      <div class="grid grid-cols-2 gap-3 mb-6">
+        <button onclick="toggleEmerg(this)" class="emerg-btn flex items-center gap-2 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press text-left">
+          <span class="text-2xl">🫁</span><span class="text-sm font-bold text-slate-700">Détresse resp.</span>
+        </button>
+        <button onclick="toggleEmerg(this)" class="emerg-btn flex items-center gap-2 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press text-left">
+          <span class="text-2xl">🌡️</span><span class="text-sm font-bold text-slate-700">Fièvre >38°C</span>
+        </button>
+        <button onclick="toggleEmerg(this)" class="emerg-btn flex items-center gap-2 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press text-left">
+          <span class="text-2xl">🥶</span><span class="text-sm font-bold text-slate-700">Hypothermie</span>
+        </button>
+        <button onclick="toggleEmerg(this)" class="emerg-btn flex items-center gap-2 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press text-left">
+          <span class="text-2xl">💙</span><span class="text-sm font-bold text-slate-700">Cyanose</span>
+        </button>
+        <button onclick="toggleEmerg(this)" class="emerg-btn flex items-center gap-2 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press text-left">
+          <span class="text-2xl">😴</span><span class="text-sm font-bold text-slate-700">Léthargie</span>
+        </button>
+        <button onclick="toggleEmerg(this)" class="emerg-btn flex items-center gap-2 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press text-left">
+          <span class="text-2xl">🩸</span><span class="text-sm font-bold text-slate-700">Mauvaise perf.</span>
+        </button>
+        <button onclick="toggleEmerg(this)" class="emerg-btn flex items-center gap-2 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press text-left">
+          <span class="text-2xl">💓</span><span class="text-sm font-bold text-slate-700">Bradycardie</span>
+        </button>
+        <button onclick="toggleEmerg(this)" class="emerg-btn flex items-center gap-2 p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press text-left">
+          <span class="text-2xl">⚡</span><span class="text-sm font-bold text-slate-700">Tachypnée</span>
+        </button>
+      </div>
+      <div id="emergCount" class="text-center text-sm font-bold text-red-600 mb-6"></div>
+
+      <h3 class="text-lg font-black text-blue-600 mb-4">📋 Protocole étape par étape</h3>
+      <div class="space-y-3 mb-6">
+        <button onclick="toggleProto(0)" class="w-full text-left p-5 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-lg flex-shrink-0">1</div>
+            <span class="font-bold text-slate-900">📢 Alerter l'équipe</span>
+          </div>
+          <div id="proto-0" class="hidden mt-4 ml-13 pl-4 border-l-4 border-blue-400 space-y-2 text-sm text-slate-600">
+            <p>• Appeler le médecin immédiatement</p>
+            <p>• Prévenir l'infirmière de garde</p>
+            <p>• Activer équipe de réanimation</p>
+          </div>
+        </button>
+        <button onclick="toggleProto(1)" class="w-full text-left p-5 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-lg flex-shrink-0">2</div>
+            <span class="font-bold text-slate-900">🩺 Évaluation ABCDE</span>
+          </div>
+          <div id="proto-1" class="hidden mt-4 ml-13 pl-4 border-l-4 border-blue-400 space-y-2 text-sm text-slate-600">
+            <p>• A — Airway : voies aériennes</p>
+            <p>• B — Breathing : respiration</p>
+            <p>• C — Circulation : pouls, coloration</p>
+            <p>• D — Disability : tonus, réactivité</p>
+            <p>• E — Exposure : corps entier</p>
+          </div>
+        </button>
+        <button onclick="toggleProto(2)" class="w-full text-left p-5 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-lg flex-shrink-0">3</div>
+            <span class="font-bold text-slate-900">🏥 Mise en condition</span>
+          </div>
+          <div id="proto-2" class="hidden mt-4 ml-13 pl-4 border-l-4 border-blue-400 space-y-2 text-sm text-slate-600">
+            <p>• Position de sécurité</p>
+            <p>• O₂ si SpO₂ < 90%</p>
+            <p>• Voie veineuse périphérique</p>
+            <p>• Prélèvements : NFS, CRP, hémocultures</p>
+          </div>
+        </button>
+        <button onclick="toggleProto(3)" class="w-full text-left p-5 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-lg flex-shrink-0">4</div>
+            <span class="font-bold text-slate-900">💊 Antibiothérapie</span>
+          </div>
+          <div id="proto-3" class="hidden mt-4 ml-13 pl-4 border-l-4 border-blue-400 space-y-2 text-sm text-slate-600">
+            <p>• Ampicilline 50 mg/kg IV</p>
+            <p>• Gentamicine 4 mg/kg IV</p>
+            <p>• Noter l'heure de 1ère injection</p>
+          </div>
+        </button>
+        <button onclick="toggleProto(4)" class="w-full text-left p-5 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-lg flex-shrink-0">5</div>
+            <span class="font-bold text-slate-900">📊 Surveillance</span>
+          </div>
+          <div id="proto-4" class="hidden mt-4 ml-13 pl-4 border-l-4 border-blue-400 space-y-2 text-sm text-slate-600">
+            <p>• Monitoring cardiaque continu</p>
+            <p>• SpO₂ en continu</p>
+            <p>• Température toutes les heures</p>
+          </div>
+        </button>
+        <button onclick="toggleProto(5)" class="w-full text-left p-5 rounded-2xl border-2 border-slate-200 bg-slate-50 btn-press">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-lg flex-shrink-0">6</div>
+            <span class="font-bold text-slate-900">🚑 Transfert USIN</span>
+          </div>
+          <div id="proto-5" class="hidden mt-4 ml-13 pl-4 border-l-4 border-blue-400 space-y-2 text-sm text-slate-600">
+            <p>• Évaluer nécessité de transfert</p>
+            <p>• Préparer dossier</p>
+            <p>• Informer équipe de réception</p>
+          </div>
+        </button>
+      </div>
+
+      <div class="bg-red-50 border-2 border-red-200 rounded-2xl p-5">
+        <h4 class="text-lg font-black text-red-700 mb-3">⚡ Actions immédiates</h4>
+        <div class="space-y-2 text-sm font-semibold text-red-800">
+          <p>1. Appeler le 15 ou le médecin urgent</p>
+          <p>2. Ne pas laisser le nouveau-né seul</p>
+          <p>3. Préparer le matériel de réanimation</p>
+          <p>4. Noter l'heure de chaque intervention</p>
+          <p>5. Informer les parents calmement</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ÉCRAN QUIZ ===== -->
+<div class="screen" id="screen-quiz">
+  <div class="px-5 pt-4">
+    <div class="card bg-white rounded-3xl p-6 border border-slate-200 shadow-sm fade-in">
+
+      <!-- Intro -->
+      <div id="quizIntro" class="text-center">
+        <span class="text-6xl mb-4 block">🧠</span>
+        <h2 class="text-3xl font-black text-slate-900 mb-3">Quiz Formation</h2>
+        <p class="text-base text-slate-500 mb-8">Testez vos connaissances en soins néonatals</p>
+        <div class="bg-slate-50 rounded-2xl p-6 mb-8">
+          <div class="grid grid-cols-3 gap-4 text-center">
+            <div><p class="text-3xl font-black text-blue-600">8</p><p class="text-xs text-slate-500 font-medium">Questions</p></div>
+            <div><p class="text-3xl font-black text-green-600">3</p><p class="text-xs text-slate-500 font-medium">Thèmes</p></div>
+            <div><p class="text-3xl font-black text-purple-600">📴</p><p class="text-xs text-slate-500 font-medium">Hors ligne</p></div>
+          </div>
+        </div>
+        <button onclick="startQuiz()" class="btn-press w-full py-6 rounded-2xl text-2xl font-black bg-blue-600 text-white shadow-lg shadow-blue-600/30">🚀 COMMENCER</button>
+      </div>
+
+      <!-- Game -->
+      <div id="quizGame" class="hidden">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-sm font-bold text-slate-500">Question <span id="qNum">1</span>/8</span>
+          <span class="text-sm font-black text-blue-600">Score: <span id="qScore">0</span></span>
+        </div>
+        <div class="w-full h-3 rounded-full bg-slate-200 mb-8">
+          <div class="h-3 rounded-full bg-blue-500 transition-all duration-500" id="qBar" style="width:12.5%"></div>
+        </div>
+        <h3 class="text-xl font-black text-slate-900 mb-6" id="qText"></h3>
+        <div id="qOpts" class="space-y-3"></div>
+        <div id="qExpl" class="hidden mt-6 p-5 rounded-2xl bg-blue-50 border-2 border-blue-200">
+          <p class="font-bold text-blue-700 mb-1">💡 Explication :</p>
+          <p class="text-sm text-blue-600" id="qExplText"></p>
+        </div>
+        <button onclick="nextQ()" id="qNext" class="btn-press w-full py-5 rounded-2xl text-xl font-black bg-blue-600 text-white shadow-lg shadow-blue-600/30 hidden mt-6">SUIVANT →</button>
+      </div>
+
+      <!-- Result -->
+      <div id="quizResult" class="hidden text-center">
+        <span class="text-6xl mb-4 block" id="rEmoji">🎉</span>
+        <h2 class="text-3xl font-black text-slate-900 mb-4">Résultat</h2>
+        <p class="text-7xl font-black mb-4" id="rPct"></p>
+        <p class="text-xl font-bold text-slate-900 mb-2" id="rText"></p>
+        <p class="text-sm text-slate-500 mb-8" id="rSub"></p>
+        <button onclick="resetQuiz()" class="btn-press w-full py-6 rounded-2xl text-xl font-black bg-blue-600 text-white shadow-lg shadow-blue-600/30">🔄 RECOMMENCER</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ÉCRAN FICHES ===== -->
+<div class="screen" id="screen-sheets">
+  <div class="px-5 pt-4">
+    <div id="sheetsList" class="card bg-white rounded-3xl p-6 border border-slate-200 shadow-sm fade-in">
+      <div class="text-center mb-6">
+        <span class="text-5xl mb-3 block">📚</span>
+        <h2 class="text-2xl font-black text-slate-900">Fiches Pratiques</h2>
+        <p class="text-sm text-slate-500 mt-1">Guides rapides et visuels</p>
+      </div>
+      <div class="space-y-3">
+        <button onclick="openSheet('hw')" class="btn-press w-full flex items-center gap-4 p-5 rounded-2xl border-2 border-blue-200 bg-blue-50">
+          <span class="text-4xl">🧼</span>
+          <div class="text-left flex-1"><p class="font-bold text-blue-800">Lavage des mains</p><p class="text-sm text-blue-600/60">9 étapes</p></div>
+          <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button onclick="openSheet('bb')" class="btn-press w-full flex items-center gap-4 p-5 rounded-2xl border-2 border-green-200 bg-green-50">
+          <span class="text-4xl">🍼</span>
+          <div class="text-left flex-1"><p class="font-bold text-green-800">Préparation biberons</p><p class="text-sm text-green-600/60">8 étapes</p></div>
+          <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button onclick="openSheet('cat')" class="btn-press w-full flex items-center gap-4 p-5 rounded-2xl border-2 border-purple-200 bg-purple-50">
+          <span class="text-4xl">💉</span>
+          <div class="text-left flex-1"><p class="font-bold text-purple-800">Pose de cathéter</p><p class="text-sm text-purple-600/60">8 étapes</p></div>
+          <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button onclick="openSheet('sep')" class="btn-press w-full flex items-center gap-4 p-5 rounded-2xl border-2 border-red-200 bg-red-50">
+          <span class="text-4xl">⚠️</span>
+          <div class="text-left flex-1"><p class="font-bold text-red-800">Signes précoces sepsis</p><p class="text-sm text-red-600/60">8 signes</p></div>
+          <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <button onclick="openSheet('pro')" class="btn-press w-full flex items-center gap-4 p-5 rounded-2xl border-2 border-teal-200 bg-teal-50">
+          <span class="text-4xl">📋</span>
+          <div class="text-left flex-1"><p class="font-bold text-teal-800">Protocole infirmier</p><p class="text-sm text-teal-600/60">8 étapes</p></div>
+          <svg class="w-5 h-5 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="sheetDetail" class="card bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hidden fade-in">
+      <button onclick="closeSheet()" class="flex items-center gap-2 mb-6 font-bold text-blue-600 btn-press">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+        Retour aux fiches
+      </button>
+      <div id="sheetContent"></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end max-w-lg -->
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+// NAVIGATION
+let currentScreen = 'home';
+let nightMode = false;
+const titles = {home:'',hygiene:'🧼 Hygiène',prevention:'📋 Prévention',vitals:'❤️ Signes vitaux',newborn:'👶 Nouveau-né',emergency:'🚨 Urgence',quiz:'🧠 Quiz',sheets:'📚 Fiches'};
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  currentScreen = name;
+  document.getElementById('backBtn').classList.toggle('hidden', name==='home');
+  document.getElementById('headerTitle').textContent = titles[name]||'';
+  window.scrollTo(0,0);
+}
+function goHome() { showScreen('home'); }
+function toggleNight() {
+  nightMode = !nightMode;
+  document.documentElement.classList.toggle('night', nightMode);
+}
+
+// CLOCK
+function updateClock() {
+  const n = new Date();
+  document.getElementById('clockText').textContent = n.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('dateText').textContent = n.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+}
+updateClock(); setInterval(updateClock, 1000);
+
+// HYGIENE TABS
+function hygieneTab(t) {
+  ['timer','care','bottles'].forEach(x => {
+    document.getElementById('hpanel-'+x).classList.toggle('hidden', x!==t);
+    const btn = document.getElementById('htab-'+x);
+    if(x===t) { btn.className='flex-1 py-3 rounded-xl text-sm font-bold btn-press bg-blue-600 text-white shadow-md'; }
+    else { btn.className='flex-1 py-3 rounded-xl text-sm font-bold btn-press text-slate-500'; }
+  });
+}
+
+// TIMER
+let timerInt=null, timerRun=false, timerVal=30;
+const steps = [{e:'🤲',l:'Paumes'},{e:'🔄',l:'Dos des mains'},{e:'🤏',l:'Espaces interdigitaux'},{e:'👍',l:'Pouces'},{e:'💅',l:'Ongles'},{e:'💪',l:'Poignets'}];
+
+function startTimer() {
+  if(timerRun) return;
+  timerRun=true; timerVal=30;
+  const btn=document.getElementById('timerBtn');
+  btn.textContent='⏳ Lavage en cours...'; btn.className='btn-press w-full py-5 rounded-2xl text-xl font-black bg-slate-200 text-slate-400';
+  const circle=document.getElementById('timerCircle');
+  circle.className='w-44 h-44 rounded-full flex flex-col items-center justify-center border-4 border-blue-500 bg-blue-50 animate-pulse-ring';
+  document.getElementById('timerPulse').classList.remove('hidden');
+  document.getElementById('timerStepLabel').classList.remove('hidden');
+
+  timerInt=setInterval(()=>{
+    timerVal--;
+    document.getElementById('timerNum').textContent=timerVal;
+    const si=Math.min(5,Math.floor((30-timerVal)/5));
+    document.querySelectorAll('.step-dot').forEach((d,i)=>{
+      d.className='step-dot flex flex-col items-center p-2 rounded-xl text-center '+(i<=si?'bg-blue-100 text-blue-700':'bg-slate-50 text-slate-400');
+    });
+    document.getElementById('timerStepEmoji').textContent=steps[si].e;
+    document.getElementById('timerStepText').textContent=steps[si].l;
+    if(timerVal<=0){
+      clearInterval(timerInt); timerRun=false;
+      circle.className='w-44 h-44 rounded-full flex flex-col items-center justify-center border-4 border-green-500 bg-green-50';
+      document.getElementById('timerNum').textContent='✅';
+      document.getElementById('timerPulse').classList.add('hidden');
+      document.getElementById('timerStepLabel').classList.add('hidden');
+      btn.textContent='🔄 Relancer le timer'; btn.className='btn-press w-full py-5 rounded-2xl text-xl font-black bg-green-600 text-white shadow-lg shadow-green-600/30';
+      document.querySelectorAll('.step-dot').forEach(d=>d.className='step-dot flex flex-col items-center p-2 rounded-xl text-center bg-green-100 text-green-700');
+      alert('✅ Timer terminé ! Mains propres !');
+    }
+  },1000);
+}
+
+// CHECKLIST
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  const box=el.querySelector('.check-box');
+  if(el.classList.contains('checked')){
+    box.innerHTML='<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>';
+    box.className='check-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-green-500 text-white';
+    el.classList.add('border-green-300','bg-green-50');
+    el.classList.remove('border-slate-200','bg-slate-50');
+    const span=el.querySelector('span');
+    if(span){span.classList.add('line-through','opacity-50');}
+  } else {
+    box.className='check-box w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 bg-slate-200 text-slate-400 font-bold text-sm';
+    box.textContent=box.dataset.num||'';
+    el.classList.remove('border-green-300','bg-green-50');
+    el.classList.add('border-slate-200','bg-slate-50');
+    const span=el.querySelector('span');
+    if(span){span.classList.remove('line-through','opacity-50');}
+  }
+}
+
+// PREVENTION
+function updatePrevention() {
+  const items=document.querySelectorAll('#prevList .check-item');
+  let c=0; items.forEach(i=>{if(i.classList.contains('checked'))c++;});
+  document.getElementById('prevCount').textContent=c+'/8';
+  document.getElementById('prevBar').style.width=(c/8*100)+'%';
+  if(c===8) document.getElementById('prevBar').className='h-4 rounded-full bg-green-500 transition-all duration-500';
+}
+function validatePrevention() {
+  const items=document.querySelectorAll('#prevList .check-item');
+  let c=0; items.forEach(i=>{if(i.classList.contains('checked'))c++;});
+  if(c<8){alert('⚠️ Veuillez cocher tous les éléments ('+c+'/8).');return;}
+  alert('✅ Checklist complète et validée !');
+}
+
+// VITALS
+function vitalStatus(){
+  const t=parseFloat(document.getElementById('vit-temp').value);
+  const h=parseInt(document.getElementById('vit-hr').value);
+  const r=parseInt(document.getElementById('vit-rr').value);
+  const s=parseInt(document.getElementById('vit-spo2').value);
+  setStatus('vit-temp-s',t,'temp');
+  setStatus('vit-hr-s',h,'hr');
+  setStatus('vit-rr-s',r,'rr');
+  setStatus('vit-spo2-s',s,'spo2');
+}
+function setStatus(id,v,type){
+  const el=document.getElementById(id);
+  if(!v||isNaN(v)){el.textContent='';el.className='text-center text-xs font-bold mt-1.5 h-5';return;}
+  let s,c;
+  if(type==='temp'){if(v<36||v>37.5){s='🚨 Alerte';c='text-red-600';}else if(v<36.5||v>37.2){s='⚠️ Surveillance';c='text-orange-500';}else{s='✅ Normal';c='text-green-600';}}
+  else if(type==='hr'){if(v<100||v>180){s='🚨 Alerte';c='text-red-600';}else if(v<120||v>160){s='⚠️ Surveillance';c='text-orange-500';}else{s='✅ Normal';c='text-green-600';}}
+  else if(type==='rr'){if(v<20||v>60){s='🚨 Alerte';c='text-red-600';}else if(v<30||v>50){s='⚠️ Surveillance';c='text-orange-500';}else{s='✅ Normal';c='text-green-600';}}
+  else{if(v<90){s='🚨 Alerte';c='text-red-600';}else if(v<95){s='⚠️ Surveillance';c='text-orange-500';}else{s='✅ Normal';c='text-green-600';}}
+  el.textContent=s;el.className='text-center text-xs font-bold mt-1.5 h-5 '+c;
+}
+let vHist=[];
+function saveVitals(){
+  const t=document.getElementById('vit-temp').value,h=document.getElementById('vit-hr').value,r=document.getElementById('vit-rr').value,s=document.getElementById('vit-spo2').value;
+  if(!t&&!h&&!r&&!s){alert('⚠️ Saisissez au moins une valeur.');return;}
+  const now=new Date();
+  vHist.unshift({time:now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),t:t?parseFloat(t):null,h:h?parseInt(h):null,r:r?parseInt(r):null,s:s?parseInt(s):null});
+  document.getElementById('vit-temp').value='';document.getElementById('vit-hr').value='';document.getElementById('vit-rr').value='';document.getElementById('vit-spo2').value='';
+  ['vit-temp-s','vit-hr-s','vit-rr-s','vit-spo2-s'].forEach(id=>{document.getElementById(id).textContent='';});
+  renderHist();alert('✅ Enregistré !');
+}
+function renderHist(){
+  document.getElementById('vitalsHist').classList.remove('hidden');
+  document.getElementById('histList').innerHTML=vHist.slice(0,10).map(v=>{
+    let items=[];
+    if(v.t!==null){const c=v.t<36||v.t>37.5?'text-red-600':v.t<36.5||v.t>37.2?'text-orange-500':'text-green-600';items.push('<span class="font-bold '+c+'">🌡️ '+v.t+'°C</span>');}
+    if(v.h!==null){const c=v.h<100||v.h>180?'text-red-600':v.h<120||v.h>160?'text-orange-500':'text-green-600';items.push('<span class="font-bold '+c+'">💓 '+v.h+'</span>');}
+    if(v.r!==null){const c=v.r<20||v.r>60?'text-red-600':v.r<30||v.r>50?'text-orange-500':'text-green-600';items.push('<span class="font-bold '+c+'">🫁 '+v.r+'</span>');}
+    if(v.s!==null){const c=v.s<90?'text-red-600':v.s<95?'text-orange-500':'text-green-600';items.push('<span class="font-bold '+c+'">🩸 '+v.s+'%</span>');}
+    return '<div class="p-4 rounded-2xl bg-slate-50"><div class="flex justify-between items-center mb-2"><span class="text-sm font-bold text-slate-500">🕐 '+v.time+'</span></div><div class="grid grid-cols-2 gap-2 text-sm">'+items.join('')+'</div></div>';
+  }).join('');
+}
+
+// NEWBORN
+function evalNewborn(){
+  const c=document.getElementById('nb-color').value,f=document.getElementById('nb-feed').value,b=document.getElementById('nb-behav').value,cr=document.getElementById('nb-cry').value,l=document.getElementById('nb-leth').value;
+  if(!c&&!f&&!b&&!cr&&!l){alert('⚠️ Sélectionnez au moins un paramètre.');return;}
+  let alerts=[];
+  if(c==='cyanose'||c==='pale') alerts.push({t:'🚨 Anomalie de coloration — alerte immédiate !',c:'red'});
+  if(f==='refus'||f==='diff') alerts.push({t:'⚠️ Difficulté d\'alimentation — surveiller.',c:'orange'});
+  if(b==='agite'||b==='anormal') alerts.push({t:'⚠️ Comportement anormal — vérifier signes vitaux.',c:'orange'});
+  if(cr==='absent') alerts.push({t:'⚠️ Absence de pleurs — vérifier réactivité.',c:'orange'});
+  if(l==='oui') alerts.push({t:'🚨 Léthargie détectée — URGENCE MÉDICALE !',c:'red'});
+  const div=document.getElementById('nbAlerts');div.classList.remove('hidden');
+  if(alerts.length===0){div.innerHTML='<div class="p-5 rounded-2xl bg-green-50 border-2 border-green-200 text-center"><p class="font-bold text-green-700 text-lg">✅ Aucune anomalie — surveillance continue</p></div>';}
+  else{div.innerHTML=alerts.map(a=>'<div class="p-4 rounded-2xl border-2 font-bold '+(a.c==='red'?'bg-red-50 border-red-200 text-red-700':'bg-orange-50 border-orange-200 text-orange-700')+'">'+a.t+'</div>').join('');}
+}
+
+// EMERGENCY
+let emergCount=0;
+function toggleEmerg(el){
+  el.classList.toggle('bg-red-50');el.classList.toggle('border-red-300');
+  if(el.classList.contains('bg-red-50'))emergCount++;else emergCount--;
+  document.getElementById('emergCount').textContent=emergCount>0?'🚨 '+emergCount+' signe(s) d\'alerte identifié(s)':'';
+}
+function toggleProto(i){document.getElementById('proto-'+i).classList.toggle('hidden');}
+
+// QUIZ
+const Q=[
+  {q:'Durée minimale du lavage des mains ?',o:['10 secondes','20 secondes','30 secondes','1 minute'],a:2,e:'L\'OMS recommande au moins 30 secondes.'},
+  {q:'Premier signe de sepsis néonatal ?',o:['Fièvre élevée','Refus de s\'alimenter','Éruption cutanée','Toux persistante'],a:1,e:'Le refus de s\'alimenter est souvent le premier signe.'},
+  {q:'Température définissant l\'hypothermie ?',o:['< 36,0°C','< 36,5°C','< 35,5°C','< 37,0°C'],a:1,e:'L\'hypothermie est définie par une température < 36,5°C.'},
+  {q:'Antibiotique 1ère intention sepsis néonatal ?',o:['Ceftriaxone','Ampicilline + Gentamicine','Vancomycine','Ciprofloxacine'],a:1,e:'Ampicilline 50mg/kg + Gentamicine 4mg/kg IV.'},
+  {q:'Valeur normale de SpO₂ nouveau-né ?',o:['> 85%','> 90%','> 95%','> 80%'],a:2,e:'La SpO₂ normale doit être > 95%.'},
+  {q:'Durée du lavage chirurgical des mains ?',o:['1 minute','2 minutes','3 minutes','5 minutes'],a:2,e:'Le lavage chirurgical dure 3 minutes.'},
+  {q:'Principal mode de transmission infections ?',o:['Air','Contact (mains)','Eau','Alimentation'],a:1,e:'Le contact via les mains est le principal mode.'},
+  {q:'Fréquence surveillance température à risque ?',o:['Toutes les 4h','Toutes les heures','Toutes les 30min','1x/jour'],a:1,e:'Surveillance toutes les heures pour un NN à risque.'}
+];
+let cq=0,qs=0,qa=false;
+function startQuiz(){cq=0;qs=0;qa=false;document.getElementById('quizIntro').classList.add('hidden');document.getElementById('quizGame').classList.remove('hidden');document.getElementById('quizResult').classList.add('hidden');showQ();}
+function showQ(){
+  const q=Q[cq];qa=false;
+  document.getElementById('qNum').textContent=cq+1;document.getElementById('qScore').textContent=qs;
+  document.getElementById('qBar').style.width=((cq+1)/Q.length*100)+'%';
+  document.getElementById('qText').textContent=q.q;
+  document.getElementById('qExpl').classList.add('hidden');document.getElementById('qNext').classList.add('hidden');
+  document.getElementById('qOpts').innerHTML=q.o.map((o,i)=>'<button onclick="answerQ('+i+')" class="quiz-opt btn-press w-full text-left p-5 rounded-2xl border-2 border-slate-200 bg-white font-semibold text-slate-700 text-base"><span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-slate-100 text-slate-500 font-bold text-sm mr-3">'+String.fromCharCode(65+i)+'</span>'+o+'</button>').join('');
+}
+function answerQ(i){
+  if(qa)return;qa=true;const q=Q[cq];const btns=document.querySelectorAll('.quiz-opt');
+  btns.forEach((b,j)=>{
+    if(j===q.a){b.className='btn-press w-full text-left p-5 rounded-2xl border-2 border-green-400 bg-green-50 font-semibold text-green-700 text-base';}
+    else if(j===i&&i!==q.a){b.className='btn-press w-full text-left p-5 rounded-2xl border-2 border-red-400 bg-red-50 font-semibold text-red-700 text-base';}
+    else{b.className='btn-press w-full text-left p-5 rounded-2xl border-2 border-slate-200 bg-slate-50 font-semibold text-slate-400 text-base';}
+  });
+  if(i===q.a)qs++;
+  document.getElementById('qExpl').classList.remove('hidden');document.getElementById('qExplText').textContent=q.e;
+  document.getElementById('qNext').classList.remove('hidden');
+  document.getElementById('qNext').textContent=cq<Q.length-1?'SUIVANT →':'VOIR LE RÉSULTAT 🏆';
+}
+function nextQ(){cq++;if(cq<Q.length)showQ();else showResult();}
+function showResult(){
+  document.getElementById('quizGame').classList.add('hidden');document.getElementById('quizResult').classList.remove('hidden');
+  const p=Math.round(qs/Q.length*100);
+  document.getElementById('rPct').textContent=p+'%';
+  document.getElementById('rPct').className='text-7xl font-black mb-4 '+(p>=70?'text-green-600':'text-orange-500');
+  document.getElementById('rEmoji').textContent=p>=70?'🎉':'📚';
+  document.getElementById('rText').textContent=qs+'/'+Q.length+' bonnes réponses';
+  document.getElementById('rSub').textContent=p>=70?'Excellent ! Vous maîtrisez les connaissances essentielles.':'Continuez à vous former — relisez les fiches pratiques.';
+}
+function resetQuiz(){document.getElementById('quizIntro').classList.remove('hidden');document.getElementById('quizGame').classList.add('hidden');document.getElementById('quizResult').classList.add('hidden');}
+
+// SHEETS
+const sheets={
+  hw:{t:'🧼 Lavage des mains',bg:'bg-blue-50',items:[
+    {s:'1. Mouiller',d:'Mouiller les mains sous l\'eau courante'},
+    {s:'2. Savonner',d:'Appliquer suffisamment de savon liquide'},
+    {s:'3. Paumes',d:'Paume contre paume, 15 secondes'},
+    {s:'4. Dos',d:'Dos des mains entrelacées, 15 secondes'},
+    {s:'5. Interdigitaux',d:'Doigts entrelacés, 15 secondes'},
+    {s:'6. Pouces',d:'Rotation du pouce, 15 secondes'},
+    {s:'7. Ongles',d:'Frottement des ongles en griffe, 15 secondes'},
+    {s:'8. Rincer',d:'Rincer abondamment à l\'eau'},
+    {s:'9. Sécher',d:'Sécher avec serviette jetable'}
+  ]},
+  bb:{t:'🍼 Préparation biberons',bg:'bg-green-50',items:[
+    {s:'1. Hygiène',d:'Se laver les mains avant manipulation'},
+    {s:'2. Stérilisation',d:'Stériliser biberon, tétine, accessoires'},
+    {s:'3. Eau',d:'Utiliser eau faiblement minéralisée'},
+    {s:'4. Température',d:'Chauffer l\'eau à 70°C minimum'},
+    {s:'5. Mesure',d:'Respecter les dosages de poudre'},
+    {s:'6. Mélange',d:'Agiter jusqu\'à dissolution complète'},
+    {s:'7. Vérification',d:'Vérifier température (37°C) avant de donner'},
+    {s:'8. Conservation',d:'Max 2h à température ambiante'}
+  ]},
+  cat:{t:'💉 Pose de cathéter',bg:'bg-purple-50',items:[
+    {s:'1. Indication',d:'Vérifier indication et ordonnance'},
+    {s:'2. Matériel',d:'Préparer kit complet et stérile'},
+    {s:'3. Hygiène',d:'Lavage mains + gants stériles'},
+    {s:'4. Désinfection',d:'Chlorexidine au site d\'insertion'},
+    {s:'5. Pose',d:'Insérer sous asepsie stricte'},
+    {s:'6. Fixation',d:'Fixer avec sparadrap stérile'},
+    {s:'7. Vérification',d:'Bon fonctionnement, pas de fuite'},
+    {s:'8. Surveillance',d:'Surveiller le site quotidiennement'}
+  ]},
+  sep:{t:'⚠️ Signes précoces sepsis',bg:'bg-red-50',items:[
+    {s:'1. Température',d:'Fièvre >38°C ou hypothermie <36,5°C'},
+    {s:'2. Alimentation',d:'Refus de s\'alimenter, succion faible'},
+    {s:'3. Comportement',d:'Léthargie, irritabilité, pleurs faibles'},
+    {s:'4. Respiratoire',d:'Tachypnée, apnée, tirage'},
+    {s:'5. Cutané',d:'Pâleur, marbrures, cyanose'},
+    {s:'6. Cardiovasculaire',d:'Mauvaise perfusion, recoloration >3s'},
+    {s:'7. Digestif',d:'Distension abdominale, vomissements'},
+    {s:'8. ACTION',d:'PRÉLEVER + ANTIBIOTIQUE dans l\'heure !'}
+  ]},
+  pro:{t:'📋 Protocole infirmier sepsis',bg:'bg-teal-50',items:[
+    {s:'1. Reconnaître',d:'Identifier les signes de sepsis'},
+    {s:'2. Alerter',d:'Prévenir le médecin immédiatement'},
+    {s:'3. Prélever',d:'Hémocultures + NFS + CRP + PCT'},
+    {s:'4. Antibiotique',d:'Ampicilline 50mg/kg + Gentamicine 4mg/kg IV'},
+    {s:'5. Oxygène',d:'Si SpO₂ <90%, oxygénothérapie'},
+    {s:'6. Voie veineuse',d:'VVP + remplissage 10ml/kg NaCl 0.9%'},
+    {s:'7. Monitoring',d:'Cardiaque + SpO₂ en continu'},
+    {s:'8. Réévaluer',d:'Contrôle à H1, H6, H12, H24'}
+  ]}
+};
+function openSheet(id){
+  const sh=sheets[id];
+  document.getElementById('sheetsList').classList.add('hidden');
+  document.getElementById('sheetDetail').classList.remove('hidden');
+  document.getElementById('sheetContent').innerHTML='<h3 class="text-2xl font-black text-slate-900 mb-6">'+sh.t+'</h3><div class="space-y-3">'+sh.items.map((it,i)=>'<div class="flex items-start gap-4 p-4 rounded-2xl '+sh.bg+'"><div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center font-black text-slate-600 flex-shrink-0 shadow-sm">'+(i+1)+'</div><div><p class="font-bold text-slate-900">'+it.s+'</p><p class="text-sm text-slate-600 mt-1">'+it.d+'</p></div></div>').join('')+'</div>';
+}
+function closeSheet(){document.getElementById('sheetDetail').classList.add('hidden');document.getElementById('sheetsList').classList.remove('hidden');}
+</script>
+</body>
+</html>
